@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>呪術廻戦 — Cursed Technique System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Three.js canvas will be injected here -->
+    <div id="canvas-container"></div>
+
+    <!-- Hidden video element for webcam -->
+    <video id="webcam" autoplay playsinline style="display:none;"></video>
+
+    <!-- UI Overlay -->
+    <div id="ui-overlay">
+      <div id="header">
+        <div id="header-title">呪術廻戦</div>
+        <div id="header-subtitle">CURSED TECHNIQUE SYSTEM</div>
+        <div id="header-status">IDLE</div>
+      </div>
+
+      <div id="technique-name">
+        <div id="technique-kanji"></div>
+        <div id="technique-label"></div>
+      </div>
+
+      <div id="hand-status">
+        <div id="hand-left">LEFT: <span class="dot">●</span> <span class="status-text">—</span></div>
+        <div id="hand-right">RIGHT: <span class="dot">●</span> <span class="status-text">—</span></div>
+      </div>
+    </div>
+
+    <!-- Rehber Panel (Guide Panel) -->
+    <div id="guide-panel" class="visible">
+      <button id="guide-close-btn" aria-label="Rehberi Kapat">&times;</button>
+      <div class="guide-header">
+        <div class="guide-title">GOJO SATORU TEKNİKLERİ</div>
+        <div class="guide-subtitle">Lanetli Teknik Kontrol Paneli</div>
+      </div>
+      <div class="guide-content">
+        <!-- Red Card -->
+        <div class="guide-card red-theme">
+          <div class="guide-card-header">
+            <span class="kanji">赫</span>
+            <div class="title-group">
+              <span class="tech-title">RED (Aka - 赫)</span>
+              <span class="hand-label">SAĞ EL</span>
+            </div>
+          </div>
+          <div class="guide-card-body">
+            <div class="gesture-visual">
+              <svg class="gesture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 14V3a1.5 1.5 0 0 1 3 0v11" />
+                <path d="M13 14v-2a1.5 1.5 0 0 1 3 0v2" />
+                <path d="M16 14v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-12 0v-4a1.5 1.5 0 0 1 3 0v3" />
+                <path d="M7 11.5a1.5 1.5 0 0 1 1.5 1.5" />
+              </svg>
+              <span class="gesture-desc">İşaret parmağınızı yukarı uzatın (diğer parmaklar kapalı). Kırmızı patlayıcı enerji oluşturur.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blue Card -->
+        <div class="guide-card blue-theme">
+          <div class="guide-card-header">
+            <span class="kanji">蒼</span>
+            <div class="title-group">
+              <span class="tech-title">BLUE (Ao - 蒼)</span>
+              <span class="hand-label">SOL EL</span>
+            </div>
+          </div>
+          <div class="guide-card-body">
+            <div class="gesture-visual">
+              <svg class="gesture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 14V3a1.5 1.5 0 0 1 3 0v11" />
+                <path d="M13 14v-2a1.5 1.5 0 0 1 3 0v2" />
+                <path d="M16 14v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-12 0v-4a1.5 1.5 0 0 1 3 0v3" />
+                <path d="M7 11.5a1.5 1.5 0 0 1 1.5 1.5" />
+              </svg>
+              <span class="gesture-desc">İşaret parmağınızı yukarı uzatın (diğer parmaklar kapalı). Mavi çekim alanı oluşturur.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Merge Card -->
+        <div class="guide-card purple-theme">
+          <div class="guide-card-header">
+            <span class="kanji">融合</span>
+            <div class="title-group">
+              <span class="tech-title">SENTEZ (Birleşme)</span>
+              <span class="hand-label">İKİ EL</span>
+            </div>
+          </div>
+          <div class="guide-card-body">
+            <div class="gesture-visual">
+              <svg class="gesture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h5" />
+                <circle cx="9" cy="12" r="1.5" fill="currentColor" />
+                <path d="M20 12h-5" />
+                <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+                <path d="M10.5 12h3" stroke-dasharray="2 2" />
+              </svg>
+              <span class="gesture-desc">İki elinizin işaret parmağını birbirine yaklaştırın ve 1 saniye bekletin.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Purple Ready/Launch Card -->
+        <div class="guide-card hollow-theme">
+          <div class="guide-card-header">
+            <span class="kanji">茈</span>
+            <div class="title-group">
+              <span class="tech-title">HOLLOW PURPLE (茈)</span>
+              <span class="hand-label">FIRLATMA</span>
+            </div>
+          </div>
+          <div class="guide-card-body">
+            <div class="gesture-visual">
+              <svg class="gesture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 14V5a1.5 1.5 0 0 1 3 0v9" />
+                <path d="M18 14V7.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-12 0v-4a1.5 1.5 0 0 1 3 0v3" />
+                <path d="M12 14v-2a1.5 1.5 0 0 1 3 0v2" />
+                <path d="M15 14v-2a1.5 1.5 0 0 1 3 0v2" />
+              </svg>
+              <span class="gesture-desc">Mor küre oluştuğunda, işaret ve serçe parmağınızı açın (diğer parmaklar kapalı) ve elinizi hedefe doğrultun!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="guide-close-bottom-btn">ANLADIM</button>
+    </div>
+
+    <!-- Rehber Açma Butonu -->
+    <button id="guide-open-btn" class="hidden">
+      <span class="icon">?</span> REHBER
+    </button>
+
+    <!-- Kamera Değiştirme Butonu -->
+    <button id="camera-toggle-btn">
+      <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+        <path d="M19 10h.01"/>
+      </svg>
+      <span>KAMERA</span>
+    </button>
+
+    <!-- Loading screen -->
+    <div id="loading-screen">
+      <div id="loading-text">呪術廻戦</div>
+      <div id="loading-subtitle">Initializing Cursed Energy...</div>
+      <div id="loading-bar"><div id="loading-fill"></div></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
